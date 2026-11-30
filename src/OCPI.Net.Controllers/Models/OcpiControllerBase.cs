@@ -70,10 +70,7 @@ public abstract class OcpiControllerBase : ControllerBase
     [NonAction]
     public void SetMaxLimit(PageRequest pageRequest, int max)
     {
-        if (pageRequest.Limit > max)
-        {
-            pageRequest.Limit = max;
-        }
+        pageRequest.Limit = Math.Min(pageRequest.Limit ?? max, max);
         HttpContext.Items["OcpiRequestMaxLimitValue"] = max;
     }
 

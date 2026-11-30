@@ -25,4 +25,8 @@
 	  <ProjectReference Include="..\OCPI.Net.Validation\OCPI.Net.Validation.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<InternalsVisibleTo Include="OCPI.Net.Tests" />
+	</ItemGroup>
+
 </Project>
