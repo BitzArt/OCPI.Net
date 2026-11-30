@@ -8,13 +8,15 @@ on:
 
 env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  NUGET_APIKEY: ${{ secrets.NUGET_APIKEY}}
 
 jobs:
 
   OCPI-Net:
     name: OCPI-Net
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
 
       - name: Checkout
@@ -40,7 +42,15 @@ jobs:
           dotnet build OCPI.Net.sln --configuration Release /p:Version=${VERSION}
           dotnet pack OCPI.Net.sln --configuration Release /p:Version=${VERSION} --no-build --output .
 
+      - name: Log in to NuGet
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Push
+        env:
+          NUGET_APIKEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
           dotnet nuget push OCPI.Net.Core.${VERSION}.nupkg --source https://api.nuget.org/v3/index.json --api-key ${NUGET_APIKEY}
           dotnet nuget push OCPI.Net.Contracts.${VERSION}.nupkg --source https://api.nuget.org/v3/index.json --api-key ${NUGET_APIKEY}
